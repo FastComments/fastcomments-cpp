@@ -17,6 +17,10 @@
 #include <limits>
 #include <iomanip>
 
+#ifndef _WIN32
+#include <openssl/ssl.h>
+#endif
+
 template <typename T>
 utility::string_t toString(const T value)
 {
@@ -35,6 +39,11 @@ using namespace org::openapitools::client::model;
 ApiClient::ApiClient(std::shared_ptr<const ApiConfiguration> configuration )
     : m_Configuration(configuration)
 {
+#ifndef _WIN32
+    // Exit handlers run in reverse order: OpenSSL must be initialized before cpprestsdk's thread pool
+    // so the pool is joined before OpenSSL frees its state. Otherwise the process can crash or hang at exit.
+    OPENSSL_init_ssl(0, nullptr);
+#endif
 }
 ApiClient::~ApiClient()
 {

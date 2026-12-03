@@ -9,6 +9,8 @@ JAR_FILE="./openapi-generator-cli.jar"
 
 [ -f "$JAR_FILE" ] || wget -q "$JAR_URL" -O "$JAR_FILE"
 
+# ./templates overrides the generator's own templates to initialize OpenSSL before
+# cpprestsdk's thread pool. Templates not present there come from the jar.
 rm -rf ./client
 
 if wget -q http://localhost:3001/js/swagger.json -O ./openapi.json; then
@@ -22,6 +24,7 @@ fi
 java -jar "$JAR_FILE" generate \
     -i "$SPEC_FILE" \
     -g cpp-restsdk \
+    -t ./templates \
     -o ./client \
     -c config.json
 
