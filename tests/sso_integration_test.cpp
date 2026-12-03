@@ -373,6 +373,34 @@ TEST_F(SSOIntegrationTest, PublicAPICreateAndFetch) {
     std::cout << "✓ Successfully verified end-to-end create and fetch with SSO authentication" << std::endl;
 }
 
+template <typename T>
+void expectAllHaveIds(const std::vector<std::shared_ptr<T>>& items) {
+    for (const auto& item : items) {
+        EXPECT_FALSE(item->getId().empty());
+    }
+}
+
+// Real records often lack optional fields, so this checks that they parse.
+TEST(ListResponsesTest, Parse) {
+    auto tenantId = utility::conversions::to_string_t(getTenantID());
+    auto config = std::make_shared<ApiConfiguration>();
+    config->setBaseUrl(utility::conversions::to_string_t("https://fastcomments.com"));
+    config->setApiKey(utility::conversions::to_string_t("api_key"), utility::conversions::to_string_t(getAPIKey()));
+    DefaultApi api(std::make_shared<ApiClient>(config));
+
+    auto ssoUsers = api.getSSOUsers(tenantId).get()->getUsers();
+    EXPECT_FALSE(ssoUsers.empty());
+    expectAllHaveIds(ssoUsers);
+
+    auto progresses = api.getUserBadgeProgressList(tenantId).get()->getUserBadgeProgresses();
+    EXPECT_FALSE(progresses.empty());
+    expectAllHaveIds(progresses);
+
+    expectAllHaveIds(api.getTenantUsers(tenantId).get()->getTenantUsers());
+    expectAllHaveIds(api.getTenantPackages(tenantId).get()->getTenantPackages());
+    expectAllHaveIds(api.getNotifications(tenantId).get()->getNotifications());
+}
+
 int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

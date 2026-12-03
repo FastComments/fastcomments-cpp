@@ -4,7 +4,7 @@
 # drops operations whose response types it can't model (the entire Moderation API and
 # several Public API methods), so cpp must use this build, which also has the nested
 # map fix. Just a jar; downloaded on demand.
-JAR_BUILD="fastcomments-build-20260630"
+JAR_BUILD="fastcomments-build-20261203"
 JAR_URL="https://github.com/winrid/openapi-generator/releases/download/$JAR_BUILD/openapi-generator-cli.jar"
 JAR_FILE="./openapi-generator-cli-$JAR_BUILD.jar"
 
@@ -53,7 +53,7 @@ fi
 mkdir build
 cd build
 cmake ..
-make -j8
+make -j2
 
 if [ $? -eq 0 ]; then
     echo "✓ C++ SDK built successfully!"
