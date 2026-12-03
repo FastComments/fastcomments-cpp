@@ -44,7 +44,7 @@ std::string FastCommentsSSO::createToken() const {
     if (secureSSOPayload.has_value()) {
         return secureSSOPayload->toJSON();
     } else if (simpleSSOUserData.has_value()) {
-        return simpleSSOUserData->toJSON();
+        return "{\"simpleSSOUser\": " + simpleSSOUserData->toJSON() + "}";
     } else {
         throw std::runtime_error("No user data provided");
     }

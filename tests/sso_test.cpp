@@ -101,6 +101,53 @@ TEST(FastCommentsSSOTest, CreateSimpleSSO) {
     EXPECT_FALSE(token.empty());
 }
 
+TEST(FastCommentsSSOTest, SecureSSOUsesWireFormatKeys) {
+    SecureSSOUserData user(USER_ID, EMAIL, USERNAME, AVATAR);
+    std::string token = FastCommentsSSO::newSecure(API_KEY, user).createToken();
+
+    EXPECT_NE(token.find("\"userDataJSONBase64\": \"" + user.asJsonBase64() + "\""), std::string::npos);
+    EXPECT_NE(token.find("\"verificationHash\": \""), std::string::npos);
+
+    EXPECT_EQ(base64Decode(user.asJsonBase64()),
+        "{\n"
+        "    \"avatar\": \"" + AVATAR + "\",\n"
+        "    \"email\": \"" + EMAIL + "\",\n"
+        "    \"id\": \"" + USER_ID + "\",\n"
+        "    \"username\": \"" + USERNAME + "\"\n"
+        "}");
+}
+
+TEST(FastCommentsSSOTest, SimpleSSOIsWrapped) {
+    SimpleSSOUserData user(USER_ID, EMAIL, AVATAR);
+
+    EXPECT_EQ(user.toJSON(),
+        "{\n"
+        "    \"avatar\": \"" + AVATAR + "\",\n"
+        "    \"email\": \"" + EMAIL + "\",\n"
+        "    \"id\": \"" + USER_ID + "\"\n"
+        "}");
+    EXPECT_EQ(FastCommentsSSO::newSimple(user).createToken(),
+        "{\"simpleSSOUser\": " + user.toJSON() + "}");
+}
+
+TEST(FastCommentsSSOTest, SimpleSSOSendsUsernameWhenSet) {
+    SimpleSSOUserData user(USER_ID, EMAIL, AVATAR, USERNAME);
+    std::string token = FastCommentsSSO::newSimple(user).createToken();
+
+    EXPECT_NE(token.find("\"username\": \"" + USERNAME + "\""), std::string::npos);
+}
+
+TEST(FastCommentsSSOTest, UserDataIsJSONEscaped) {
+    const std::string hostile = "x\",\"isAdmin\":true,\"a\":\"\\\n\t\x01";
+    const std::string escaped = "x\\\",\\\"isAdmin\\\":true,\\\"a\\\":\\\"\\\\\\u000a\\u0009\\u0001";
+
+    std::string secure = SecureSSOUserData(USER_ID, EMAIL, hostile, AVATAR).toJSON();
+    EXPECT_NE(secure.find("\"username\": \"" + escaped + "\"\n"), std::string::npos) << secure;
+
+    std::string simple = SimpleSSOUserData(USER_ID, EMAIL, AVATAR, hostile).toJSON();
+    EXPECT_NE(simple.find("\"username\": \"" + escaped + "\"\n"), std::string::npos) << simple;
+}
+
 int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

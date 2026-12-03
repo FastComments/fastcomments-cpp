@@ -1,4 +1,5 @@
 #include "fastcomments/sso/secure_sso_user_data.hpp"
+#include "fastcomments/sso/helpers.hpp"
 #include <sstream>
 #include <openssl/bio.h>
 #include <openssl/evp.h>
@@ -16,10 +17,10 @@ SecureSSOUserData::SecureSSOUserData(const std::string& userId,
 std::string SecureSSOUserData::toJSON() const {
     std::ostringstream oss;
     oss << "{\n"
-        << "    \"avatar\": \"" << avatar << "\",\n"
-        << "    \"email\": \"" << email << "\",\n"
-        << "    \"user_id\": \"" << userId << "\",\n"
-        << "    \"username\": \"" << username << "\"\n"
+        << "    \"avatar\": \"" << escapeJSON(avatar) << "\",\n"
+        << "    \"email\": \"" << escapeJSON(email) << "\",\n"
+        << "    \"id\": \"" << escapeJSON(userId) << "\",\n"
+        << "    \"username\": \"" << escapeJSON(username) << "\"\n"
         << "}";
     return oss.str();
 }

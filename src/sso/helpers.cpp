@@ -37,5 +37,21 @@ std::string getBytesAsHex(const unsigned char* bytesData, size_t length) {
     return oss.str();
 }
 
+std::string escapeJSON(const std::string& value) {
+    std::string result;
+    result.reserve(value.length());
+    for (unsigned char c : value) {
+        if (c == '"' || c == '\\') {
+            result += '\\';
+            result += static_cast<char>(c);
+        } else if (c < 0x20) {
+            result += "\\u00" + getBytesAsHex(&c, 1);
+        } else {
+            result += static_cast<char>(c);
+        }
+    }
+    return result;
+}
+
 } // namespace sso
 } // namespace fastcomments

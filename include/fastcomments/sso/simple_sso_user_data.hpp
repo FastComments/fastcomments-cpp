@@ -11,10 +11,13 @@ public:
     std::string userId;
     std::string email;
     std::string avatar;
+    // The server requires a username to authenticate the user.
+    std::string username;
 
     SimpleSSOUserData(const std::string& userId,
                      const std::string& email,
-                     const std::string& avatar);
+                     const std::string& avatar,
+                     const std::string& username = "");
 
     std::string toJSON() const;
 };

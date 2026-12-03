@@ -19,6 +19,8 @@ std::string createVerificationHash(const std::string& apiKey,
 
 std::string getBytesAsHex(const unsigned char* bytesData, size_t length);
 
+std::string escapeJSON(const std::string& value);
+
 } // namespace sso
 } // namespace fastcomments
 

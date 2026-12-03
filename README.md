@@ -255,7 +255,7 @@ For SSO examples, see below.
 using namespace fastcomments::sso;
 
 int main() {
-    SimpleSSOUserData user("user-123", "user@example.com", "https://example.com/avatar.jpg");
+    SimpleSSOUserData user("user-123", "user@example.com", "https://example.com/avatar.jpg", "johndoe");
     FastCommentsSSO sso = FastCommentsSSO::newSimple(user);
     std::string token = sso.createToken();
 

@@ -15,8 +15,8 @@ std::string SecureSSOPayload::toJSON() const {
     std::ostringstream oss;
     oss << "{\n"
         << "    \"timestamp\": " << timestamp << ",\n"
-        << "    \"user_data_json_base64\": \"" << userDataJsonBase64 << "\",\n"
-        << "    \"verification_hash\": \"" << verificationHash << "\"\n"
+        << "    \"userDataJSONBase64\": \"" << userDataJsonBase64 << "\",\n"
+        << "    \"verificationHash\": \"" << verificationHash << "\"\n"
         << "}";
     return oss.str();
 }
