@@ -12,6 +12,7 @@
 #include "FastCommentsClient/model/CommentData.h"
 #include "FastCommentsClient/model/CreateCommentParams.h"
 #include "FastCommentsClient/model/SaveCommentsResponseWithPresence.h"
+#include "FastCommentsClient/model/UserSessionInfo.h"
 #include <chrono>
 #include <cstdlib>
 #include <string>
@@ -43,6 +44,11 @@ int64_t getTimestamp() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
         now.time_since_epoch()
     ).count();
+}
+
+// Who the server saw. A token it does not recognize yields an anonymous user with no username.
+std::string authenticatedUsername(const std::shared_ptr<UserSessionInfo>& user) {
+    return user ? utility::conversions::to_utf8string(user->getUsername()) : "";
 }
 
 class SSOIntegrationTest : public ::testing::Test {
@@ -105,6 +111,7 @@ TEST_F(SSOIntegrationTest, PublicAPIWithSecureSSO) {
     ).get();
 
     ASSERT_NE(createResponse, nullptr);
+    EXPECT_EQ(authenticatedUsername(createResponse->getUser()), user.username);
 
     GetCommentsPublicOptions getOpts;
     getOpts.sso = utility::conversions::to_string_t(token);
@@ -116,6 +123,62 @@ TEST_F(SSOIntegrationTest, PublicAPIWithSecureSSO) {
     ).get();
 
     ASSERT_NE(getResponse, nullptr);
+    EXPECT_EQ(authenticatedUsername(getResponse->getUser()), user.username);
+}
+
+TEST_F(SSOIntegrationTest, PublicAPIWithSimpleSSO) {
+    int64_t timestamp = getTimestamp();
+
+    SimpleSSOUserData user(
+        "simple-user-" + std::to_string(timestamp),
+        "simple-" + std::to_string(timestamp) + "@example.com",
+        "https://example.com/simple-avatar.jpg",
+        "simpleuser" + std::to_string(timestamp)
+    );
+
+    auto config = std::make_shared<org::openapitools::client::api::ApiConfiguration>();
+    config->setBaseUrl(utility::conversions::to_string_t("https://fastcomments.com"));
+    PublicApi publicApi(std::make_shared<org::openapitools::client::api::ApiClient>(config));
+
+    GetCommentsPublicOptions getOpts;
+    getOpts.sso = utility::conversions::to_string_t(FastCommentsSSO::newSimple(user).createToken());
+
+    auto response = publicApi.getCommentsPublic(
+        utility::conversions::to_string_t(getTenantID()),
+        utility::conversions::to_string_t("sdk-test-cpp"),
+        getOpts
+    ).get();
+
+    ASSERT_NE(response, nullptr);
+    EXPECT_EQ(authenticatedUsername(response->getUser()), user.username);
+}
+
+TEST_F(SSOIntegrationTest, PublicAPIRejectsSecureSSOSignedWithWrongKey) {
+    SecureSSOUserData user(
+        "test-user-wrong-key",
+        "test-wrong-key@example.com",
+        "testuserwrongkey",
+        "https://example.com/avatar.jpg"
+    );
+
+    auto config = std::make_shared<org::openapitools::client::api::ApiConfiguration>();
+    config->setBaseUrl(utility::conversions::to_string_t("https://fastcomments.com"));
+    PublicApi publicApi(std::make_shared<org::openapitools::client::api::ApiClient>(config));
+
+    GetCommentsPublicOptions getOpts;
+    getOpts.sso = utility::conversions::to_string_t(
+        FastCommentsSSO::newSecure("not-the-api-key", user).createToken());
+
+    try {
+        publicApi.getCommentsPublic(
+            utility::conversions::to_string_t(getTenantID()),
+            utility::conversions::to_string_t("sdk-test-cpp"),
+            getOpts
+        ).get();
+        FAIL() << "Expected a token signed with the wrong key to be rejected";
+    } catch (const ApiException& e) {
+        EXPECT_EQ(e.error_code().value(), 401);
+    }
 }
 
 // Test 3: DefaultAPI with API key - Fetch Comments
