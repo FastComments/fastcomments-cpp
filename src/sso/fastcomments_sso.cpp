@@ -11,7 +11,7 @@ FastCommentsSSO FastCommentsSSO::newSecure(const std::string& apiKey,
     FastCommentsSSO instance;
 
     auto now = std::chrono::system_clock::now();
-    int64_t timestamp = std::chrono::duration_cast<std::chrono::seconds>(
+    int64_t timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
         now.time_since_epoch()
     ).count();
 

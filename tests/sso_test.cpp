@@ -32,7 +32,7 @@ std::string base64Decode(const std::string& encoded) {
 
 TEST(HelpersTest, CreateVerificationHash) {
     auto now = std::chrono::system_clock::now();
-    int64_t timestamp = std::chrono::duration_cast<std::chrono::seconds>(
+    int64_t timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
         now.time_since_epoch()
     ).count();
     std::string userData = "test_data_base64";
@@ -66,6 +66,31 @@ TEST(FastCommentsSSOTest, CreateSecureSSO) {
 
     std::string token = sso.createToken();
     EXPECT_FALSE(token.empty());
+}
+
+int64_t nowMillis() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()
+    ).count();
+}
+
+TEST(FastCommentsSSOTest, CreateSecureSSOTimestampIsMilliseconds) {
+    SecureSSOUserData user(USER_ID, EMAIL, USERNAME, AVATAR);
+
+    int64_t before = nowMillis();
+    std::string token = FastCommentsSSO::newSecure(API_KEY, user).createToken();
+    int64_t after = nowMillis();
+
+    const std::string key = "\"timestamp\": ";
+    size_t pos = token.find(key);
+    ASSERT_NE(pos, std::string::npos);
+    int64_t timestamp = std::stoll(token.substr(pos + key.length()));
+
+    EXPECT_GE(timestamp, before);
+    EXPECT_LE(timestamp, after);
+
+    std::string expectedHash = createVerificationHash(API_KEY, timestamp, user.asJsonBase64());
+    EXPECT_NE(token.find(expectedHash), std::string::npos);
 }
 
 TEST(FastCommentsSSOTest, CreateSimpleSSO) {
