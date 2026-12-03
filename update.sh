@@ -4,8 +4,9 @@
 # drops operations whose response types it can't model (the entire Moderation API and
 # several Public API methods), so cpp must use this build, which also has the nested
 # map fix. Just a jar; downloaded on demand.
-JAR_URL="https://github.com/winrid/openapi-generator/releases/download/fastcomments-build-20260630/openapi-generator-cli.jar"
-JAR_FILE="./openapi-generator-cli.jar"
+JAR_BUILD="fastcomments-build-20260630"
+JAR_URL="https://github.com/winrid/openapi-generator/releases/download/$JAR_BUILD/openapi-generator-cli.jar"
+JAR_FILE="./openapi-generator-cli-$JAR_BUILD.jar"
 
 [ -f "$JAR_FILE" ] || wget -q "$JAR_URL" -O "$JAR_FILE"
 
